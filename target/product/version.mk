@@ -15,7 +15,7 @@
 # This is the global AOSPA version flavor that determines the focal point
 # behind our releases. This is bundled alongside $(AOSPA_MINOR_VERSION)
 # and only changes per major Android releases.
-AOSPA_MAJOR_VERSION := calcite
+AOSPA_MAJOR_VERSION := 1.1
 
 # The version code is the upgradable portion during the cycle of
 # every major Android release. Each version code upgrade indicates
@@ -46,8 +46,13 @@ endif
 # Build Date
 BUILD_DATE := $(shell date -u +%Y%m%d)
 
-# AOSPA Version
-AOSPA_VERSION := $(AOSPA_MAJOR_VERSION)-
+# Ensure device codename is populated for zip naming and device props
+ifeq ($(AOSPA_BUILD),)
+    AOSPA_BUILD := $(subst alai_,,$(subst lunaris_,,$(subst aospa_,,$(TARGET_PRODUCT))))
+endif
+
+# Alai CLO Version
+AOSPA_VERSION := Alai-CLO-$(AOSPA_MAJOR_VERSION)-
 AOSPA_DISPLAY_VERSION := $(shell V1=$(AOSPA_MAJOR_VERSION); echo -n $${V1^})
 
 ifeq ($(filter stable,$(AOSPA_BUILD_VARIANT)),)
@@ -74,12 +79,16 @@ else
 LUNARIS_BUILD_VARIANT := VANILLA
 endif
 
-LUNARIS_DISPLAY_VERSION := v$(LUNARIS_VERSION)-$(BUILD_DATE)
+LUNARIS_DISPLAY_VERSION := Alai-CLO-v$(LUNARIS_VERSION)-$(BUILD_DATE)
 
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.lunaris.build.version=$(LUNARIS_VERSION) \
     ro.lunaris.display.version=$(LUNARIS_DISPLAY_VERSION) \
     ro.lunaris.version=$(PRODUCT_VERSION_MAJOR).$(PRODUCT_VERSION_MINOR) \
     ro.lunaris.package.type=$(LUNARIS_BUILD_VARIANT)-$(LUNARIS_BUILD_TYPE) \
-    ro.lunaris.device=$(AOSPA_BUILD) \
     ro.lineage.device=$(AOSPA_BUILD)
+
+ifneq ($(LUNARIS_CLO_MAINTAINER),)
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.lunaris.maintainer=$(LUNARIS_CLO_MAINTAINER)
+endif
